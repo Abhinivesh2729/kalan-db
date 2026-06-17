@@ -1,0 +1,17 @@
+{
+  "note": "Demo query texts only. Queries are embedded ON-DEVICE at runtime by the bundled bge-small-en-v1.5 int8 model — no vectors are shipped.",
+  "queries": [
+    "How do you find the roots of a quadratic equation?",
+    "State the Pythagorean theorem",
+    "What is an arithmetic progression?",
+    "How to find the area of a circle",
+    "Explain the probability of an event",
+    "What are similar triangles?",
+    "How do you solve a pair of linear equations in two variables?",
+    "What is the distance formula between two points?",
+    "Find the surface area of a cylinder",
+    "What is the highest common factor and least common multiple?",
+    "Define the trigonometric ratios sine, cosine and tangent",
+    "What is the section formula in coordinate geometry?"
+  ]
+}

@@ -1,0 +1,21 @@
+# Files kept in the git repo but excluded from the published pub.dev package.
+
+# Large model binaries — consumers fetch their own (see README / fetch_model.sh).
+*.onnx
+example/assets/models/
+tools/builder/models/
+
+# Dev-only: offline builder, eval harness, native host tooling.
+tools/
+
+# Native C++ unit tests + vendored googletest (engine is built from android/).
+test/unit/
+test/third_party/
+test/build-android/
+test/run_on_device.sh
+
+# Build artifacts
+build/
+**/build/
+*.vdbin
+benchmark_report.*

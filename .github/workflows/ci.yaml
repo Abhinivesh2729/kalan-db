@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      # Host-side unit tests (pure Dart): tokenizer + IR metrics.
+      # The tokenizer test needs the vocab; fetch the model assets first.
+      - run: bash tools/fetch_model.sh
+      - run: flutter test
+      - name: pub publish dry-run
+        run: dart pub publish --dry-run
