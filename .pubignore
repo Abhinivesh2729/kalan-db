@@ -19,3 +19,10 @@ build/
 **/build/
 *.vdbin
 benchmark_report.*
+
+# IDE project files
+*.iml
+.idea/
+
+# Legacy alias file (not needed in the published package)
+lib/vectordb_flutter.dart

@@ -1,6 +1,6 @@
 ## 0.1.0
 
-Initial public release.
+Initial public release of **Kalan DB**.
 
 * Embedded, offline **hybrid search**: HNSW vector + BM25 keyword, fused with
   Reciprocal Rank Fusion (configurable `alpha`).
@@ -9,7 +9,7 @@ Initial public release.
   pre-computed query vectors.
   * `TextEmbedder` with a pure-Dart BERT **WordPiece tokenizer** (validated
     against the HuggingFace reference), CLS/mean pooling, L2 normalization.
-  * `EmbeddedVectorDB` convenience wrapper: `search(String text)` embeds then
+  * `EmbeddedKalanDB` convenience wrapper: `search(String text)` embeds then
     searches in one call.
   * Tuned defaults for `bge-small-en-v1.5` (CLS pooling + query instruction);
     configurable for e5 / all-MiniLM (mean pooling).

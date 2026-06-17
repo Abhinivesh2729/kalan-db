@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:vectordb_flutter/vectordb.dart';
+import 'package:kalan_db/kalan_db.dart';
 
 /// One retrieval → generation round-trip result.
 class RagAnswer {
@@ -42,7 +42,7 @@ class RagAgent {
     // ignore: prefer_initializing_formals — kept private deliberately.
   }) : _apiKey = apiKey;
 
-  final EmbeddedVectorDB edb;
+  final EmbeddedKalanDB edb;
   final String _apiKey;
   final String model;
   final int topK;

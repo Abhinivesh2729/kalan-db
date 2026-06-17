@@ -12,8 +12,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:vectordb_flutter/vectordb.dart';
-import 'package:vectordb_flutter_example/ir_metrics.dart';
+import 'package:kalan_db/kalan_db.dart';
+import 'package:kalan_db_example/ir_metrics.dart';
 
 Future<String> _prepare(String asset, String name) async {
   final dir = await getApplicationDocumentsDirectory();
@@ -41,7 +41,7 @@ void main() {
       );
 
       final loadSw = Stopwatch()..start();
-      final edb = await EmbeddedVectorDB.open(
+      final edb = await EmbeddedKalanDB.open(
         dbPath: dbPath,
         modelPath: modelPath,
         vocabPath: vocabPath,

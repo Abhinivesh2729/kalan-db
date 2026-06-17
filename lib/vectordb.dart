@@ -1,7 +1,6 @@
-/// VectorDB — embedded hybrid (vector + keyword) search engine for Android.
+/// Kalan DB — embedded hybrid (vector + keyword) search engine for Android.
 ///
-/// Public Dart API (PRD §5). Idiomatic async/await, typed results, no raw
-/// pointers exposed.
+/// Public Dart API. Idiomatic async/await, typed results, no raw pointers.
 library;
 
 import 'dart:ffi';
@@ -20,16 +19,16 @@ export 'src/embedding/wordpiece_tokenizer.dart'
 export 'src/models.dart';
 
 /// A handle to an open, read-only `.vdb` database.
-class VectorDB {
-  VectorDB._(this._db);
+class KalanDB {
+  KalanDB._(this._db);
 
   Pointer<Void> _db;
   bool _closed = false;
 
   /// Opens a pre-built `.vdb` file at [path]. Validates header + checksum.
-  /// Throws [VectorDBException] on failure.
-  static Future<VectorDB> open(String path, {VectorDBConfig? config}) async {
-    final cfg = config ?? const VectorDBConfig();
+  /// Throws [KalanDBException] on failure.
+  static Future<KalanDB> open(String path, {KalanDBConfig? config}) async {
+    final cfg = config ?? const KalanDBConfig();
     final pathPtr = path.toNativeUtf8(allocator: malloc);
     final cfgPtr = malloc<VDBConfig>();
     cfgPtr.ref
@@ -38,14 +37,14 @@ class VectorDB {
     try {
       final db = bindings.open(pathPtr, cfgPtr);
       if (db == nullptr) {
-        throw const VectorDBException('failed to allocate database handle');
+        throw const KalanDBException('failed to allocate database handle');
       }
       if (bindings.isOpen(db) == 0) {
         final msg = bindings.lastError(db).toDartString();
         bindings.close(db);
-        throw VectorDBException(msg.isEmpty ? 'failed to open database' : msg);
+        throw KalanDBException(msg.isEmpty ? 'failed to open database' : msg);
       }
-      return VectorDB._(db);
+      return KalanDB._(db);
     } finally {
       malloc.free(pathPtr);
       malloc.free(cfgPtr);
@@ -53,7 +52,7 @@ class VectorDB {
   }
 
   void _ensureOpen() {
-    if (_closed) throw const VectorDBException('database is closed');
+    if (_closed) throw const KalanDBException('database is closed');
   }
 
   /// Hybrid search (default). At least one of [queryVector] / [queryText]
@@ -68,7 +67,7 @@ class VectorDB {
   }) async {
     _ensureOpen();
     if (queryVector == null && (queryText == null || queryText.isEmpty)) {
-      throw const VectorDBException(
+      throw const KalanDBException(
         'at least one of queryVector or queryText must be provided',
       );
     }
@@ -128,7 +127,7 @@ class VectorDB {
       );
       if (rs == nullptr) {
         final msg = bindings.lastError(_db).toDartString();
-        throw VectorDBException(msg.isEmpty ? 'search failed' : msg);
+        throw KalanDBException(msg.isEmpty ? 'search failed' : msg);
       }
       try {
         final count = bindings.resultsCount(rs);
@@ -209,13 +208,13 @@ class VectorDB {
   }
 
   /// Database statistics.
-  VectorDBStats get stats {
+  KalanDBStats get stats {
     _ensureOpen();
     final out = malloc<VDBStats>();
     try {
       bindings.stats(_db, out);
       final s = out.ref;
-      return VectorDBStats(
+      return KalanDBStats(
         chunkCount: s.chunkCount,
         vectorDimension: s.vectorDim,
         distanceMetric: kIntToDistance[s.distanceFn] ?? 'cosine',
@@ -235,41 +234,41 @@ class VectorDB {
   }
 }
 
-/// The `.vdb` format version supported by the bundled engine.
-int vdbAbiVersion() => bindings.abiVersion();
+/// The `.vdb` format ABI version supported by the bundled engine.
+int kalanDbAbiVersion() => bindings.abiVersion();
 
-/// A [VectorDB] paired with a [TextEmbedder] so callers can search by raw text:
+/// A [KalanDB] paired with a [TextEmbedder] so callers can search by raw text:
 /// the query is embedded on-device, then hybrid-searched in one call.
 ///
 /// ```dart
-/// final edb = await EmbeddedVectorDB.open(
+/// final db = await EmbeddedKalanDB.open(
 ///   dbPath: '.../textbooks.vdb',
 ///   modelPath: '.../model_quantized.onnx',
 ///   vocabPath: '.../vocab.txt',
 /// );
-/// final hits = await edb.search('how to solve a quadratic equation');
+/// final hits = await db.search('how to solve a quadratic equation');
 /// ```
-class EmbeddedVectorDB {
-  EmbeddedVectorDB._(this.db, this.embedder);
+class EmbeddedKalanDB {
+  EmbeddedKalanDB._(this.db, this.embedder);
 
   /// The underlying database (also usable directly for keyword-only search).
-  final VectorDB db;
+  final KalanDB db;
 
   /// The on-device query embedder.
   final TextEmbedder embedder;
 
   /// Opens the database and loads the embedding model + vocab.
-  static Future<EmbeddedVectorDB> open({
+  static Future<EmbeddedKalanDB> open({
     required String dbPath,
     required String modelPath,
     required String vocabPath,
-    VectorDBConfig? config,
+    KalanDBConfig? config,
     int dimension = 384,
     Pooling pooling = Pooling.cls,
     String queryInstruction = TextEmbedder.bgeQueryInstruction,
     int maxSeqLen = 256,
   }) async {
-    final db = await VectorDB.open(dbPath, config: config);
+    final db = await KalanDB.open(dbPath, config: config);
     final embedder = await TextEmbedder.create(
       modelPath: modelPath,
       vocabPath: vocabPath,
@@ -278,7 +277,7 @@ class EmbeddedVectorDB {
       queryInstruction: queryInstruction,
       maxSeqLen: maxSeqLen,
     );
-    return EmbeddedVectorDB._(db, embedder);
+    return EmbeddedKalanDB._(db, embedder);
   }
 
   /// Embeds [text] on-device, then runs a search. In hybrid/vector modes the

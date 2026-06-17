@@ -1,4 +1,4 @@
-# vectordb_flutter
+# Kalan DB
 
 Embedded, **offline hybrid search + on-device embedding** for Flutter (Android).
 
@@ -17,15 +17,15 @@ pre-computed query vectors. Pair it with an LLM for fully local retrieval +
 | Layer | Component | Tech |
 |---|---|---|
 | Embedding | `TextEmbedder` + `WordPieceTokenizer` (`lib/src/embedding/`) | `flutter_onnxruntime`, pure-Dart BERT tokenizer |
-| Dart API | `lib/vectordb.dart` (`VectorDB`, `EmbeddedVectorDB`) | `dart:ffi` |
-| C++ engine | `android/src/main/cpp/vectordb/` → `libvectordb.so` | C++17, HNSW, BM25, mmap |
+| Dart API | `lib/vectordb.dart` (`KalanDB`, `EmbeddedKalanDB`) | `dart:ffi` |
+| C++ engine | `android/src/main/cpp/vectordb/` → `libkalandb.so` | C++17, HNSW, BM25, mmap |
 | Storage | single `.vdb` file | custom binary format, xxHash64 integrity |
 
 ## Install
 
 ```yaml
 dependencies:
-  vectordb_flutter: ^0.1.0
+  kalan_db: ^0.1.0
 ```
 
 You also need an embedding model on the device. This package does **not** bundle
@@ -40,17 +40,17 @@ tools/fetch_model.sh        # downloads bge-small-en-v1.5 int8 + vocab
 ## Usage
 
 ```dart
-import 'package:vectordb_flutter/vectordb.dart';
+import 'package:kalan_db/kalan_db.dart';
 
 // One handle that embeds queries on-device, then hybrid-searches.
-final edb = await EmbeddedVectorDB.open(
+final db = await EmbeddedKalanDB.open(
   dbPath:   '$dir/textbooks.vdb',
   modelPath:'$dir/model_quantized.onnx',
   vocabPath:'$dir/vocab.txt',
   // defaults are tuned for bge-small-en-v1.5 (CLS pooling + query instruction)
 );
 
-final hits = await edb.search(
+final hits = await db.search(
   'how do you find the roots of a quadratic equation?',
   topK: 5,
   mode: SearchMode.hybrid,         // or vectorOnly / keywordOnly
@@ -59,10 +59,10 @@ final hits = await edb.search(
 for (final r in hits) {
   print('${r.score.toStringAsFixed(3)}  ${r.chunk.text}');
 }
-await edb.close();
+await db.close();
 ```
 
-Lower-level pieces are available too: `VectorDB` (search with a vector/text you
+Lower-level pieces are available too: `KalanDB` (search with a vector/text you
 provide) and `TextEmbedder` (embed text yourself). For a different model, set
 `pooling: Pooling.mean` and the appropriate instruction prefixes (e.g. e5).
 
