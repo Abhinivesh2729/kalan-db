@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:vectordb_flutter/vectordb.dart';
+import 'package:kalan_db/kalan_db.dart';
 
 import 'rag_agent.dart';
 
@@ -23,99 +23,10 @@ class DemoApp extends StatelessWidget {
   const DemoApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Android Vector',
+    title: 'Kalan DB Demo',
     theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
-    home: const AuthGate(),
+    home: const HomePage(),
   );
-}
-
-/// Simple password gate shown before the app. Password is fixed for the PoC.
-const String kAppPassword = 'abhi27';
-
-class AuthGate extends StatefulWidget {
-  const AuthGate({super.key});
-  @override
-  State<AuthGate> createState() => _AuthGateState();
-}
-
-class _AuthGateState extends State<AuthGate> {
-  final _controller = TextEditingController();
-  bool _authed = false;
-  bool _obscure = true;
-  String? _error;
-
-  void _submit() {
-    if (_controller.text == kAppPassword) {
-      setState(() {
-        _authed = true;
-        _error = null;
-      });
-    } else {
-      setState(() => _error = 'Incorrect password');
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_authed) return const HomePage();
-    return Scaffold(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.lock_outline,
-                  size: 64,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Android Vector',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 24),
-                TextField(
-                  controller: _controller,
-                  obscureText: _obscure,
-                  autofocus: true,
-                  onSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    border: const OutlineInputBorder(),
-                    errorText: _error,
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscure ? Icons.visibility : Icons.visibility_off,
-                      ),
-                      onPressed: () => setState(() => _obscure = !_obscure),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: _submit,
-                    child: const Text('Unlock'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class HomePage extends StatefulWidget {
@@ -125,7 +36,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  EmbeddedVectorDB? _edb;
+  EmbeddedKalanDB? _edb;
   RagAgent? _rag;
   String _status = 'Loading model + database…';
 
@@ -146,7 +57,7 @@ class _HomePageState extends State<HomePage> {
         'model_quantized.onnx',
       );
       final vocabPath = await _prepareAsset(kVocabAsset, 'vocab.txt');
-      final edb = await EmbeddedVectorDB.open(
+      final edb = await EmbeddedKalanDB.open(
         dbPath: dbPath,
         modelPath: modelPath,
         vocabPath: vocabPath,
@@ -183,7 +94,7 @@ class _HomePageState extends State<HomePage> {
     final edb = _edb;
     if (edb == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('VectorDB Demo')),
+        appBar: AppBar(title: const Text('Kalan DB Demo')),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -200,7 +111,7 @@ class _HomePageState extends State<HomePage> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Android Vector'),
+          title: const Text('Kalan DB'),
           bottom: const TabBar(
             tabs: [
               Tab(icon: Icon(Icons.search), text: 'Search'),
@@ -225,7 +136,7 @@ class _HomePageState extends State<HomePage> {
 
 class SearchTab extends StatefulWidget {
   const SearchTab({super.key, required this.edb, required this.status});
-  final EmbeddedVectorDB edb;
+  final EmbeddedKalanDB edb;
   final String status;
 
   @override

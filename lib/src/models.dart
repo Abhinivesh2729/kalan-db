@@ -1,4 +1,4 @@
-/// Public data models for the VectorDB plugin (PRD §5).
+/// Public data models for the kalan_db plugin.
 library;
 
 /// Search strategy.
@@ -11,12 +11,12 @@ enum SearchMode {
   final int value;
 }
 
-/// Open-time configuration (PRD §5.1).
-class VectorDBConfig {
+/// Open-time configuration.
+class KalanDBConfig {
   final int efSearch;
   final bool verifyChecksum;
 
-  const VectorDBConfig({this.efSearch = 50, this.verifyChecksum = true});
+  const KalanDBConfig({this.efSearch = 50, this.verifyChecksum = true});
 }
 
 /// Metadata pre-filter. Null fields / empty lists mean "no constraint".
@@ -79,13 +79,13 @@ class SearchResult {
 }
 
 /// Database statistics.
-class VectorDBStats {
+class KalanDBStats {
   final int chunkCount;
   final int vectorDimension;
   final String distanceMetric;
   final int fileSizeBytes;
 
-  const VectorDBStats({
+  const KalanDBStats({
     required this.chunkCount,
     required this.vectorDimension,
     required this.distanceMetric,
@@ -94,11 +94,11 @@ class VectorDBStats {
 }
 
 /// Thrown for any native-side failure (open/search/corrupt file, etc.).
-class VectorDBException implements Exception {
+class KalanDBException implements Exception {
   final String message;
-  const VectorDBException(this.message);
+  const KalanDBException(this.message);
   @override
-  String toString() => 'VectorDBException: $message';
+  String toString() => 'KalanDBException: $message';
 }
 
 // ---- Enum <-> string/int mappings (mirror the C++ enums) --------------------

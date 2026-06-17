@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vectordb_flutter/vectordb.dart';
+import 'package:kalan_db/kalan_db.dart';
 
 /// Oracle ids produced by the HuggingFace `tokenizers` reference (the same
 /// tokenizer the Python builder uses) for `bge-small-en-v1.5`. The Dart

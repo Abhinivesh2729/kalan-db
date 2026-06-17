@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:vectordb_flutter/vectordb.dart';
+import 'package:kalan_db/kalan_db.dart';
 
 Future<String> _prepare(String asset, String name) async {
   final dir = await getApplicationDocumentsDirectory();
@@ -19,8 +19,8 @@ Future<String> _prepare(String asset, String name) async {
   return path;
 }
 
-Future<EmbeddedVectorDB> _openEdb() async {
-  return EmbeddedVectorDB.open(
+Future<EmbeddedKalanDB> _openEdb() async {
+  return EmbeddedKalanDB.open(
     dbPath: await _prepare('assets/textbooks.vdb', 'it_textbooks.vdb'),
     modelPath: await _prepare(
       'assets/models/bge-small-en-v1.5/model_quantized.onnx',
@@ -117,13 +117,13 @@ void main() {
     await edb.close();
   });
 
-  test('corrupted file throws VectorDBException', () async {
+  test('corrupted file throws KalanDBException', () async {
     final dir = await getApplicationDocumentsDirectory();
     final path = '${dir.path}/corrupt.vdb';
     final data = await rootBundle.load('assets/textbooks.vdb');
     final bytes = data.buffer.asUint8List().sublist(0);
     bytes[100] ^= 0xFF; // flip a body byte -> checksum mismatch
     await File(path).writeAsBytes(bytes, flush: true);
-    expect(() => VectorDB.open(path), throwsA(isA<VectorDBException>()));
+    expect(() => KalanDB.open(path), throwsA(isA<KalanDBException>()));
   });
 }

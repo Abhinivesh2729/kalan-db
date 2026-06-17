@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vectordb_flutter_example/ir_metrics.dart';
+import 'package:kalan_db_example/ir_metrics.dart';
 
 void main() {
   // qrels: chunk 1 highly relevant (2), chunk 3 relevant (1), chunk 7 relevant.

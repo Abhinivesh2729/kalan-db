@@ -1,3 +1,2 @@
-// Convenience re-export. The canonical entry point is `vectordb.dart`
-// (PRD §5: `import 'package:vectordb_flutter/vectordb.dart';`).
-export 'vectordb.dart';
+// Canonical entry point — prefer package:kalan_db/kalan_db.dart.
+export 'kalan_db.dart';

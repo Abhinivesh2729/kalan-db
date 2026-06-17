@@ -1,10 +1,10 @@
 import 'dart:ffi';
 import 'dart:io';
 
-/// Name of the native engine library (produced by the CMake `vectordb` target).
-const String _libName = 'vectordb';
+/// Name of the native engine library (produced by the CMake `kalandb` target).
+const String _libName = 'kalandb';
 
-/// Opens `libvectordb.so` (Android) and exposes it as a [DynamicLibrary].
+/// Opens `libkalandb.so` (Android) and exposes it as a [DynamicLibrary].
 ///
 /// The plugin bundles the `.so` into the APK via `ffiPlugin: true`, so on
 /// Android it is resolvable by its bare `lib<name>.so` name.
