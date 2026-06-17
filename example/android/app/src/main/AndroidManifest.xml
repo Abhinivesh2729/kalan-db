@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required at runtime for the RAG "Ask" tab to reach the Gemini API. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="vectordb_flutter_example"
+        android:label="Android Vector"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

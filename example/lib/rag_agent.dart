@@ -113,8 +113,16 @@ class RagAgent {
         '''
 You are a study assistant for a Class 10 Mathematics textbook. Answer the
 student's question using ONLY the context passages below. If the answer is not
-in the context, say you don't have that information in the textbook. Be concise
-and cite the chunk ids you used in square brackets, e.g. [chunk 297].
+in the context, say you don't have that information in the textbook.
+
+Format your answer as **Markdown**:
+- Use short headings and **bold** for key terms.
+- Use bullet or numbered lists for steps.
+- Render every mathematical expression as LaTeX: inline as \$...\$ and
+  display/standalone equations as \$\$...\$\$ (e.g. \$\$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\$\$).
+- Use fenced code blocks only for actual code.
+
+Be concise and cite the chunk ids you used in square brackets, e.g. [chunk 297].
 
 CONTEXT:
 $context

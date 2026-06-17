@@ -44,6 +44,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   path_provider: ^2.1.4
   http: ^1.6.0
+  gpt_markdown: ^1.1.7
 
 dev_dependencies:
   flutter_test:

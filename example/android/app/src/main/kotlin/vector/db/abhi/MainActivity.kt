@@ -1,4 +1,4 @@
-package com.poc.vectordb_flutter_example
+package vector.db.abhi
 
 import io.flutter.embedding.android.FlutterActivity
 

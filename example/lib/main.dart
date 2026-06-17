@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:vectordb_flutter/vectordb.dart';
 
@@ -22,10 +23,99 @@ class DemoApp extends StatelessWidget {
   const DemoApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'VectorDB Demo',
+    title: 'Android Vector',
     theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
-    home: const HomePage(),
+    home: const AuthGate(),
   );
+}
+
+/// Simple password gate shown before the app. Password is fixed for the PoC.
+const String kAppPassword = 'abhi27';
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  final _controller = TextEditingController();
+  bool _authed = false;
+  bool _obscure = true;
+  String? _error;
+
+  void _submit() {
+    if (_controller.text == kAppPassword) {
+      setState(() {
+        _authed = true;
+        _error = null;
+      });
+    } else {
+      setState(() => _error = 'Incorrect password');
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_authed) return const HomePage();
+    return Scaffold(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.lock_outline,
+                  size: 64,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Android Vector',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 24),
+                TextField(
+                  controller: _controller,
+                  obscureText: _obscure,
+                  autofocus: true,
+                  onSubmitted: (_) => _submit(),
+                  decoration: InputDecoration(
+                    labelText: 'Password',
+                    border: const OutlineInputBorder(),
+                    errorText: _error,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscure ? Icons.visibility : Icons.visibility_off,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _submit,
+                    child: const Text('Unlock'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class HomePage extends StatefulWidget {
@@ -110,7 +200,7 @@ class _HomePageState extends State<HomePage> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('VectorDB Demo'),
+          title: const Text('Android Vector'),
           bottom: const TabBar(
             tabs: [
               Tab(icon: Icon(Icons.search), text: 'Search'),
@@ -490,7 +580,8 @@ class _AskTabState extends State<AskTab> {
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(12),
-                        child: Text(ans.answer),
+                        // Render the RAG answer as rich text (Markdown + LaTeX).
+                        child: GptMarkdown(ans.answer),
                       ),
                     ),
                     Padding(
